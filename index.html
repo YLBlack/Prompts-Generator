@@ -17,7 +17,7 @@
     --border-strong:#34486B;
     --text:#E7EDF7;
     --text-dim:#8FA0BD;
-    --text-faint:#5C6885;
+    --text-faint:#8592AE;
     --accent:#E3A857;
     --accent-dim:#B98544;
     --accent-soft-bg: rgba(227,168,87,0.12);
@@ -26,23 +26,36 @@
     --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
     --font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", "Cascadia Code", Consolas, "Liberation Mono", monospace;
     --font-arabic: 'Cairo', var(--font-sans);
-    --radius: 10px;
+    --radius: 12px;
+    --header-bg: rgba(11,18,32,0.82);
+    --shadow-card: 0 1px 2px rgba(0,0,0,.20);
+    color-scheme: dark;
   }
 
-  *{ box-sizing:border-box; }
+  *{ box-sizing:border-box; scrollbar-width:thin; scrollbar-color: var(--border-strong) transparent; }
   html,body{ margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; }
   body{
     background-color: var(--bg);
     background-image:
+      radial-gradient(1100px 560px at 50% -14%, rgba(227,168,87,0.075), transparent 72%),
       linear-gradient(var(--bg-grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background-size: auto, 32px 32px, 32px 32px;
+    background-repeat: no-repeat, repeat, repeat;
     color: var(--text);
     font-family: var(--font-sans);
     font-size:15px;
     line-height:1.55;
     min-height:100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+  ::selection{ background: rgba(227,168,87,.28); color: var(--text); }
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background: transparent; }
+  ::-webkit-scrollbar-thumb{ background: var(--border-strong); border:3px solid transparent; border-radius:99px; background-clip:content-box; }
+  ::-webkit-scrollbar-thumb:hover{ background: var(--text-faint); background-clip:content-box; }
 
   html[dir="rtl"] body{
     font-family: var(--font-arabic);
@@ -57,12 +70,17 @@
 
   /* ---------- Header ---------- */
   .app-header{
-    max-width:1240px;
+    position:sticky;
+    top:0;
+    z-index:30;
     margin:0 auto;
-    padding:28px 24px 20px;
+    padding:14px max(24px, calc((100vw - 1240px) / 2 + 24px));
     display:flex;
     align-items:center;
     gap:14px;
+    background: var(--header-bg);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
     border-bottom:1px solid var(--border);
   }
   .mark{
@@ -129,19 +147,25 @@
   /* ---------- Help panel ---------- */
   .help-panel{
     max-width:1240px;
-    margin:0 auto 18px;
-    padding:14px 24px;
+    margin:18px auto 0;
+    padding:16px 24px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px 28px;
     background: var(--panel);
     border:1px solid var(--border);
-    border-radius:12px;
+    border-radius: var(--radius);
+  }
+  @media (max-width:860px){
+    .help-panel{ grid-template-columns:1fr; margin:12px 16px 0; padding:14px 16px; }
   }
   .help-item{
     font-size:13px;
     line-height:1.6;
     color: var(--text-dim);
-    margin-bottom:6px;
+    margin:0;
   }
-  .help-item:last-child{ margin-bottom:0; }
+  .help-agent-item{ grid-column:1 / -1; }
   .help-item strong{ color: var(--text); }
   .agent-cheatsheet{
     margin:6px 0 0;
@@ -165,17 +189,22 @@
   }
   @media (max-width: 999px){
     .layout{ grid-template-columns: 1fr; padding:16px; gap:16px; }
-    .app-header{ padding:20px 16px 16px; }
+    .app-header{ padding:12px 16px; gap:12px; }
   }
 
   .form-col{ min-width:0; }
 
   /* ---------- Sheets (cards) ---------- */
   .sheet{
-    background: var(--panel);
+    background: linear-gradient(180deg, rgba(255,255,255,0.022), rgba(255,255,255,0) 90px), var(--panel);
     border:1px solid var(--border);
     border-radius: var(--radius);
     padding:18px 18px 20px;
+    box-shadow: var(--shadow-card);
+  }
+  html[data-theme="light"] .sheet{
+    background: var(--panel);
+    box-shadow: 0 1px 2px rgba(28,39,64,.05);
   }
   .sheet + .sheet{ margin-top:14px; }
   .sheet-head{
@@ -188,8 +217,15 @@
   }
   .sheet-index{
     font-family: var(--font-mono);
-    font-size:12px;
-    color: var(--accent-dim);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.06em;
+    color: var(--accent);
+    background: var(--accent-soft-bg);
+    border:1px solid var(--accent-dim);
+    border-radius:6px;
+    padding:2px 7px;
+    line-height:1.5;
   }
   .sheet-title{
     font-size:14.5px;
@@ -327,10 +363,12 @@
     transition: border-color .15s ease, background .15s ease, color .15s ease;
   }
   .btn-primary{
-    background: var(--accent);
+    background: linear-gradient(180deg, #EDB56A, var(--accent));
     color: var(--accent-ink);
+    box-shadow: 0 1px 2px rgba(0,0,0,.22);
   }
-  .btn-primary:hover{ background:#EEB86C; }
+  .btn-primary:hover{ background: linear-gradient(180deg, #F3C07A, #E7AF60); }
+  .btn:active{ transform: translateY(1px); }
   .btn-secondary{
     background:transparent;
     border-color: var(--border-strong);
@@ -351,10 +389,12 @@
     border:1px solid var(--border);
     border-radius: var(--radius);
     padding:18px;
+    box-shadow: var(--shadow-card);
+    scroll-margin-top:88px;
     transition: border-color .3s ease, box-shadow .3s ease;
   }
   @media (min-width:1000px){
-    .output-panel{ position:sticky; top:24px; }
+    .output-panel{ position:sticky; top:86px; }
   }
   .output-panel.just-generated{
     border-color: var(--accent);
@@ -455,6 +495,9 @@
   }
   #renderedPreview h2{ font-size:15px; margin:18px 0 8px; color: var(--accent); }
   #renderedPreview h2:first-child{ margin-top:0; }
+  #renderedPreview h3{ font-size:13.5px; margin:16px 0 6px; color: var(--text); }
+  #renderedPreview b, #renderedPreview strong{ color: var(--text); }
+  #renderedPreview ul li::marker{ color: var(--accent-dim); }
   #renderedPreview hr{ border:none; border-top:1px solid var(--border); margin:14px 0; }
   #renderedPreview ul{ margin:8px 0; padding-inline-start:22px; }
   #renderedPreview li{ margin:3px 0; }
@@ -668,10 +711,7 @@
     color: var(--text-faint);
   }
   @media (max-width:999px){
-    footer{ margin-bottom:84px; }
-  }
-  @media (max-width:999px){
-    footer{ padding:0 16px; }
+    footer{ margin-bottom:84px; padding:0 16px; }
   }
 
   /* ---------- Toast ---------- */
@@ -774,6 +814,26 @@
     width:15px; height:15px;
     accent-color: var(--accent);
   }
+  .kbd-hint{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    margin-inline-start:auto;
+    font-size:11.5px;
+    font-family: var(--font-mono);
+    color: var(--text-faint);
+    white-space:nowrap;
+  }
+  .kbd-hint kbd{
+    font-family: var(--font-mono);
+    font-size:10.5px;
+    color: var(--text-dim);
+    background: var(--panel-alt);
+    border:1px solid var(--border);
+    border-bottom-width:2px;
+    border-radius:4px;
+    padding:1px 5px;
+  }
 
   /* ---------- Light theme ---------- */
   html[data-theme="light"]{
@@ -785,12 +845,43 @@
     --border-strong:#B9C4DA;
     --text:#1C2740;
     --text-dim:#5A6A88;
-    --text-faint:#8B96AE;
     --accent:#A96F15;
     --accent-dim:#B98324;
     --accent-soft-bg: rgba(169,111,21,0.11);
     --accent-ink:#FFF8EE;
     --danger:#B04040;
+    --text-faint:#6B7691;
+    --header-bg: rgba(244,246,251,0.84);
+    --shadow-card: 0 1px 2px rgba(28,39,64,.05);
+    color-scheme: light;
+  }
+  html[data-theme="light"] body{
+    background-image:
+      radial-gradient(1100px 560px at 50% -14%, rgba(169,111,21,0.07), transparent 72%),
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width:640px){
+    .header-text p{ display:none; }
+    .header-text h1{ font-size:16px; line-height:1.3; }
+    .mark{ width:30px; height:30px; }
+    .mark svg{ width:16px; height:16px; }
+    .header-controls{ gap:6px; }
+    .lang-btn{ padding:5px 10px; font-size:11.5px; }
+    .theme-btn{ width:31px; height:31px; }
+    .output-actions{ width:100%; }
+    .output-actions .btn-primary{ flex:1 1 100%; }
+    .kbd-hint{ display:none; }
+  }
+  @media (max-width:480px){
+    .mark{ display:none; }
+    /* Two-row header so the product name never has to be truncated. */
+    .app-header{ flex-wrap:wrap; row-gap:10px; padding-block:10px; }
+    .header-text{ flex:1 1 100%; }
+    .header-text h1{ white-space:normal; overflow-wrap:break-word; }
+    .header-controls{ width:100%; margin-inline-start:0; justify-content:space-between; }
   }
 </style>
 </head>
@@ -814,7 +905,7 @@
       <button type="button" class="lang-btn" data-lang="ar">AR</button>
     </div>
     <button type="button" class="theme-btn" id="themeBtn" data-i18n-aria="themeToggleAria" aria-label="Toggle light/dark theme">☀</button>
-    <button type="button" class="theme-btn" id="helpBtn" data-i18n-aria="helpToggleAria" aria-label="Show help">؟</button>
+    <button type="button" class="theme-btn" id="helpBtn" data-i18n-aria="helpToggleAria" aria-label="Show help" aria-controls="helpPanel" aria-expanded="false">?</button>
   </div>
 </header>
 
@@ -1118,11 +1209,12 @@
           <input type="checkbox" id="livePreviewToggle">
           <span data-i18n="livePreviewLabel">Live preview</span>
         </label>
+        <span class="kbd-hint"><kbd id="kbdMod">Ctrl</kbd><kbd>↵</kbd><span data-i18n="shortcutHint">to generate</span></span>
         <button type="button" class="format-btn" id="qualityBtn" data-i18n="qualityBtn">Quality check</button>
       </div>
       <div class="hint hint-clickable" id="historySuggestHint" style="display:none;"></div>
       <div class="quality-panel" id="qualityPanel"></div>
-      <textarea id="output" data-i18n-placeholder="outputPlaceholder" placeholder="Your generated prompt will appear here. Fill in the sections on the left, then choose Generate Prompt."></textarea>
+      <textarea id="output" data-i18n-placeholder="outputPlaceholder" data-i18n-aria="outputTitle" aria-label="Generated prompt" placeholder="Your generated prompt will appear here. Fill in the sections on the left, then choose Generate Prompt."></textarea>
       <div id="renderedPreview"></div>
       <div id="compareWrap" style="display:none;">
         <div class="compare-grid">
@@ -1145,7 +1237,7 @@
           <button type="button" class="btn btn-ghost" id="historyClearBtn" data-i18n="historyClear">Clear all</button>
         </div>
         <div class="history-controls">
-          <input type="text" id="historySearch" data-i18n-placeholder="historySearchPlaceholder" placeholder="Search titles and text…">
+          <input type="text" id="historySearch" data-i18n-placeholder="historySearchPlaceholder" data-i18n-aria="historySearchAria" aria-label="Search recent prompts" placeholder="Search titles and text…">
           <select id="historyTypeFilter" class="select-input" data-i18n-aria="historyTypeFilterAria" aria-label="Filter by task type">
             <option value="" data-i18n="historyFilterAll">All task types</option>
           </select>
@@ -1347,6 +1439,8 @@
       attachIncludeAria: "Include {name} in the prompt",
       dropOverlayText: "Drop files to attach them as reference material",
       historySearchPlaceholder: "Search titles and text…",
+      historySearchAria: "Search recent prompts",
+      shortcutHint: "to generate",
       historyTypeFilterAria: "Filter by task type",
       historyFilterAll: "All task types",
       historyNoMatch: "No history entries match your search",
@@ -1562,6 +1656,8 @@
       attachIncludeAria: "تضمين {name} في الأمر",
       dropOverlayText: "أفلت الملفات لإرفاقها كمادة مرجعية",
       historySearchPlaceholder: "ابحث في العناوين والنصوص…",
+      historySearchAria: "ابحث في الأوامر الأخيرة",
+      shortcutHint: "للتوليد",
       historyTypeFilterAria: "تصفية حسب نوع المهمة",
       historyFilterAll: "كل أنواع المهام",
       historyNoMatch: "لا توجد إدخالات مطابقة لبحثك",
@@ -2671,7 +2767,9 @@
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function inlineMd(s){
-    return s
+    // Escape first: the prompt mixes in free text the user typed or pasted, and the
+    // result is injected with innerHTML — raw <...> must never reach the DOM.
+    return escapeHtml(s)
       .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
       .replace(/`([^`]+)`/g, "<code>$1</code>");
   }
@@ -2697,6 +2795,11 @@
         return;
       }
       if(inCode){ codeBuf.push(line); return; }
+      if(/^###\s+/.test(line)){
+        flushPara(); closeList();
+        html.push("<h3>" + inlineMd(line.replace(/^###\s+/, "")) + "</h3>");
+        return;
+      }
       if(/^##\s+/.test(line)){
         flushPara(); closeList();
         html.push("<h2>" + inlineMd(line.replace(/^##\s+/, "")) + "</h2>");
@@ -2950,12 +3053,30 @@
     document.getElementById("themeBtn").textContent = currentTheme === "dark" ? "☀" : "☾";
   }
 
+  var IS_MAC = (function(){
+    try{
+      var nav = window.navigator || {};
+      var plat = (nav.userAgentData && nav.userAgentData.platform) || nav.platform || nav.userAgent || "";
+      return /mac|iphone|ipad|ipod/i.test(plat);
+    } catch(e){ return false; }
+  })();
+
+  // Label the generate shortcut with the platform's modifier key.
+  function applyShortcutHint(){
+    var hintEl = document.querySelector(".kbd-hint");
+    var modEl = document.getElementById("kbdMod");
+    if(!hintEl || !modEl) return;
+    modEl.textContent = IS_MAC ? "⌘" : "Ctrl";
+    hintEl.setAttribute("aria-label", (IS_MAC ? "Command" : "Ctrl") + " + Enter " + t("shortcutHint"));
+  }
+
   function applyLanguage(lang){
     currentLang = (lang === "ar") ? "ar" : "en";
     var isRtl = currentLang === "ar";
     document.documentElement.lang = currentLang;
     document.documentElement.dir = isRtl ? "rtl" : "ltr";
     document.title = t("appTitle");
+    applyShortcutHint();
 
     if(!headingLangManual){
       headingLang = currentLang;
@@ -3483,7 +3604,9 @@
 
   document.getElementById("helpBtn").addEventListener("click", function(){
     var panel = document.getElementById("helpPanel");
-    panel.style.display = (panel.style.display === "none") ? "" : "none";
+    var willShow = panel.style.display === "none";
+    panel.style.display = willShow ? "" : "none";
+    this.setAttribute("aria-expanded", willShow ? "true" : "false");
   });
 
   document.getElementById("targetAgent").addEventListener("change", function(){
